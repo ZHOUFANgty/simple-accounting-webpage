@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>轻量记账网页</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+    }
+    .stats {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>简易记账网页</h1>
+  <div>
+    <form id="transactionForm">
+      <div class="form-group">
+        <label for="date">日期</label>
+        <input type="date" id="date" required>
+      </div>
+      <div class="form-group">
+        <label for="amount">金额</label>
+        <input type="number" id="amount" placeholder="例如：100" required>
+      </div>
+      <div class="form-group">
+        <label for="type">类型</label>
+        <select id="type" required>
+          <option value="income">收入</option>
+          <option value="expense">支出</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="category">分类</label>
+        <input type="text" id="category" placeholder="例如：餐饮、交通" required>
+      </div>
+      <button type="submit">添加记录</button>
+    </form>
+  </div>
+  <div>
+    <h2>记录历史</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>日期</th>
+          <th>分类</th>
+          <th>类型</th>
+          <th>金额</th>
+        </tr>
+      </thead>
+      <tbody id="transactionTable"></tbody>
+    </table>
+  </div>
+  <div class="stats">
+    <p>总收入：<span id="totalIncome">0</span> 元</p>
+    <p>总支出：<span id="totalExpense">0</span> 元</p>
+    <p>结余：<span id="netBalance">0</span> 元</p>
+  </div>
+  <script>
+    const transactionForm = document.getElementById('transactionForm');
+    const transactionTable = document.getElementById('transactionTable');
+    const totalIncome = document.getElementById('totalIncome');
+    const totalExpense = document.getElementById('totalExpense');
+    const netBalance = document.getElementById('netBalance');
+
+    let transactions = [];
+
+    transactionForm.addEventListener('submit', function(event) {
+      event.preventDefault();
+      
+      const date = document.getElementById('date').value;
+      const amount = parseFloat(document.getElementById('amount').value);
+      const type = document.getElementById('type').value;
+      const category = document.getElementById('category').value;
+
+      const transaction = { date, amount, type, category };
+      transactions.push(transaction);
+      updateTable();
+      updateStats();
+      transactionForm.reset();
+    });
+
+    function updateTable() {
+      transactionTable.innerHTML = '';
+      transactions.forEach((transaction) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${transaction.date}</td>
+          <td>${transaction.category}</td>
+          <td>${transaction.type === 'income' ? '收入' : '支出'}</td>
+          <td>${transaction.amount} 元</td>
+        `;
+        transactionTable.appendChild(row);
+      });
+    }
+
+    function updateStats() {
+      let income = 0, expense = 0;
+      transactions.forEach((transaction) => {
+        if (transaction.type === 'income') {
+          income += transaction.amount;
+        } else {
+          expense += transaction.amount;
+        }
+      });
+      totalIncome.textContent = income;
+      totalExpense.textContent = expense;
+      netBalance.textContent = income - expense;
+    }
+  </script>
+</body>
+</html>
